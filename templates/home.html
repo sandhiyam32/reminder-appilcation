@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            color: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+        .sidebar {
+            width: 250px;
+            padding: 20px;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .option-btn {
+            background: white;
+            color: #2575fc;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            text-align: center;
+        }
+        .option-btn:hover {
+            background: #f0f0f0;
+        }
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            width: 100%;
+        }
+        .calendar {
+            margin-top: 30px;
+            background: white;
+            color: #2575fc;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            text-align: center;
+        }
+        .calendar table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .calendar th, .calendar td {
+            padding: 10px;
+            border: 1px solid #2575fc;
+            text-align: center;
+        }
+        .today {
+            background: #2575fc;
+            color: white;
+            font-weight: bold;
+            border-radius: 50%;
+        }
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        .help-links {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        .help-links a {
+            background: white;
+            color: #2575fc;
+            padding: 10px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+        .help-links a:hover {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h1>Home</h1>
+        <button class="option-btn" onclick="window.location.href='http://127.0.0.1:3033'">Daily</button>
+        <button class="option-btn" onclick="window.location.href='http://127.0.0.1:5011'">Schedule</button>
+        <button class="option-btn" onclick="window.location.href='http://127.0.0.1:8080'">Shopping</button>
+        <button class="option-btn" onclick="window.location.href='http://127.0.0.1:8088'">Payment</button>
+        <button class="option-btn" onclick="window.location.href='http://127.0.0.1:3031'">Important Days</button>
+
+    </div>
+    
+
+    <div class="main-content">
+        <h1>Daily Planner Management System</h1>
+        <div class="calendar" id="calendar">
+            <div class="nav-btns">
+                <button onclick="prevMonth()">&#10094;</button>
+                <h2 id="monthYear"></h2>
+                <button onclick="nextMonth()">&#10095;</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th>
+                        <th>Thu</th><th>Fri</th><th>Sat</th>
+                    </tr>
+                </thead>
+                <tbody id="calendar-body"></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="help-links">
+        <a href="{{ url_for('help') }}">Help</a>
+        <a href="/logout">Logout</a>
+    </div>
+    <script>
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        function generateCalendar(month, year) {
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            document.getElementById("monthYear").innerText = 
+                new Date(year, month).toLocaleString('default', { month: 'long' }) + " " + year;
+            const calendarBody = document.getElementById("calendar-body");
+            calendarBody.innerHTML = "";
+            let date = 1;
+            for (let i = 0; i < 6; i++) {
+                let row = document.createElement("tr");
+                for (let j = 0; j < 7; j++) {
+                    let cell = document.createElement("td");
+                    if (i === 0 && j < firstDay) {
+                        cell.innerText = "";
+                    } else if (date > daysInMonth) {
+                        break;
+                    } else {
+                        cell.innerText = date;
+                        if (date === new Date().getDate() && month === new Date().getMonth() && year === new Date().getFullYear()) {
+                            cell.classList.add("today");
+                        }
+                        date++;
+                    }
+                    row.appendChild(cell);
+                }
+                calendarBody.appendChild(row);
+            }
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar(currentMonth, currentYear);
+        }
+
+        function prevMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar(currentMonth, currentYear);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => generateCalendar(currentMonth, currentYear));
+    </script>
+</body>
+</html>

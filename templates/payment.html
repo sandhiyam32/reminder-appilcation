@@ -1,0 +1,176 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment Reminder App</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #fce4ec, #e3f2fd, #e8f5e9);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #6a1b9a;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select {
+            width: 95%;
+            padding: 14px;
+            margin: 12px 0;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background: #f9f9f9;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #ab47bc;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #8e24aa;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #fce4ec;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        li:hover {
+            transform: translateY(-5px);
+        }
+
+        .payment-info {
+            line-height: 1.8;
+        }
+
+        .delete-btn {
+            background: #ef5350;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c62828;
+        }
+
+        #day-selection {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💰 Payment Reminder</h1>
+
+    <form action="/add_payment" method="POST">
+        <input type="text" name="title" placeholder="Payment Title" required>
+        <input type="date" name="due_date" placeholder="Due Date (for one-time/monthly)">
+        <input type="time" name="reminder_time" required> <!-- Time Input -->
+        <input type="number" name="amount" placeholder="Amount (₹)" step="0.01" required>
+
+        <label for="frequency">Frequency:</label>
+        <select name="frequency" id="frequency" required onchange="toggleDaySelection(this.value)">
+            <option value="one-time">One-Time</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+        </select>
+
+        <div id="day-selection">
+            <label for="day_of_week">Select Day (for weekly payments):</label>
+            <select name="day_of_week" id="day_of_week">
+                <option value="">--Select a Day--</option>
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+            </select>
+        </div>
+
+        <button type="submit">Add Payment</button>
+    </form>
+
+    <h2>Upcoming Payments</h2>
+    <ul>
+        {% for payment in payments %}
+            <li>
+                <div class="payment-info">
+                    <strong>{{ payment[1] }}</strong><br>
+                    {% if payment[4] == 'weekly' %}
+                        Frequency: Weekly ({{ payment[5] }})<br>
+                    {% elif payment[4] == 'monthly' %}
+                        Frequency: Monthly (Due on {{ payment[2].day }}th)<br>
+                    {% else %}
+                        Due Date: {{ payment[2] }}<br>
+                    {% endif %}
+                    Amount: ₹{{ payment[3] }}<br>
+                    {% if payment[6] %}
+                        Reminder Time: {{ payment[6] }}<br>
+                    {% endif %}
+                </div>
+                <form action="/delete_payment/{{ payment[0] }}" method="GET">
+                    <button type="submit" class="delete-btn">Delete</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+
+<script>
+    function toggleDaySelection(value) {
+        const daySelection = document.getElementById('day-selection');
+        daySelection.style.display = value === 'weekly' ? 'block' : 'none';
+    }
+</script>
+
+</body>
+</html>

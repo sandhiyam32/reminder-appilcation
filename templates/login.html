@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In and Sign Up</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #89CFF0 0%, #4682B4 100%);
+      flex-direction: column;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(255, 255, 255, 0.2);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    .tab-buttons { display: flex; justify-content: space-around; margin-bottom: 1.5rem; }
+    .tab-buttons button {
+      flex: 1; padding: 0.8rem; font-size: 1rem; border: none; border-radius: 5px;
+      cursor: pointer; background-color: rgba(255, 255, 255, 0.2); color: #fff;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    .tab-buttons button.active { background-color: #ffcc00; color: #222; }
+    form { display: none; }
+    form.active { display: block; }
+    form label { display: block; margin-bottom: 0.5rem; }
+    form input {
+      width: 100%; padding: 0.8rem; margin-bottom: 1.2rem;
+      border: none; border-radius: 5px; background-color: rgba(255, 255, 255, 0.2);
+      color: #fff; font-size: 1rem;
+    }
+    form button {
+      width: 100%; padding: 0.8rem; font-size: 1rem;
+      color: #222; background-color: #ffcc00; border: none;
+      border-radius: 5px; cursor: pointer;
+    }
+    .message { margin-bottom: 1rem; color: yellow; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="tab-buttons">
+      <button class="active" onclick="switchTab('signin')">log In</button>
+      <button onclick="switchTab('signup')">Register</button>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form id="signin" action="/signin" method="POST" class="active">
+      <h2>log In</h2>
+      <label>Email</label>
+      <input type="email" name="email" placeholder="Enter your email" required>
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter your password" required>
+      <button type="submit">log In</button>
+    </form>
+
+    <form id="signup" action="/signup" method="POST">
+      <h2>Register</h2>
+      <label>Username</label>
+      <input type="text" name="username" placeholder="Enter your username" required>
+      <label>Email</label>
+      <input type="email" name="email" placeholder="Enter your email" required>
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter your password" required>
+      <button type="submit">Register</button>
+    </form>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('form').forEach(form => form.classList.remove('active'));
+      document.querySelectorAll('.tab-buttons button').forEach(button => button.classList.remove('active'));
+
+      document.getElementById(tab).classList.add('active');
+      document.querySelector(`.tab-buttons button[onclick="switchTab('${tab}')"]`).classList.add('active');
+    }
+  </script>
+</body>
+</html>

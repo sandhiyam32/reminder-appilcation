@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            margin: 0;
+            min-width: 250px;
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            color: #333;
+            padding: 20px;
+        }
+        * { box-sizing: border-box; }
+
+        .header {
+            background-color: #a8dadc;
+            padding: 30px 40px;
+            color: #1d3557;
+            text-align: center;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px; /* Space between icons and text */
+        }
+
+        .header h2 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"] {
+            width: 75%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .addBtn {
+            padding: 10px;
+            width: 20%;
+            background: #457b9d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .addBtn:hover {
+            background-color: #1d3557;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        ul li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        ul li.completed {
+            background: #d3e0dc;
+            text-decoration: line-through;
+            color: #555;
+        }
+
+        .task-content {
+            display: flex;
+            align-items: center;
+            gap: 10px; /* Space between icon and task name */
+        }
+
+        .btn {
+            margin-left: 5px;
+            padding: 6px 12px;
+            border: none;
+            background: #6c757d;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #495057;
+        }
+
+        .deleteBtn {
+            background: #e63946;
+        }
+        .deleteBtn:hover {
+            background: #d62828;
+        }
+
+        .moveBtn {
+            background: #52b788;
+        }
+        .moveBtn:hover {
+            background: #40916c;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 🚀 Header with Icons -->
+<div class="header">
+    🛒
+    <h2>My Shopping List</h2>
+    🛍️
+</div>
+
+<!-- Add Task Form -->
+<form action="/add_task" method="POST">
+    <input type="text" name="task" placeholder="Enter a item" required>
+    <button type="submit" class="addBtn">Add</button>
+</form>
+
+<h3>Today's Tasks</h3>
+<ul>
+    {% for task in today_tasks %}
+        <li class="{% if task[2] %}completed{% endif %}">
+            <div class="task-content">
+                🛒 <span>{{ task[1] }}</span>
+            </div>
+            <div>
+                <form action="/mark_completed" method="POST" style="display:inline;">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <button type="submit" class="btn">Done</button>
+                </form>
+                <form action="/move_to_tomorrow" method="POST" style="display:inline;">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <button type="submit" class="btn moveBtn">Move to Tomorrow</button>
+                </form>
+                <form action="/delete_task" method="POST" style="display:inline;">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <button type="submit" class="btn deleteBtn">Delete</button>
+                </form>
+            </div>
+        </li>
+    {% endfor %}
+</ul>
+
+<h3>Tomorrow's Tasks</h3>
+<ul>
+    {% for task in tomorrow_tasks %}
+        <li class="{% if task[2] %}completed{% endif %}">
+            <div class="task-content">
+                🛒 <span>{{ task[1] }}</span>
+            </div>
+            <div>
+                <form action="/mark_completed" method="POST" style="display:inline;">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <button type="submit" class="btn">Done</button>
+                </form>
+                <form action="/delete_task" method="POST" style="display:inline;">
+                    <input type="hidden" name="task_id" value="{{ task[0] }}">
+                    <button type="submit" class="btn deleteBtn">Delete</button>
+                </form>
+            </div>
+        </li>
+    {% endfor %}
+</ul>
+
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eaf6f0;
+            text-align: center;
+        }
+        h1 {
+            color: #26998d;
+        }
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background: #26998d;
+            color: white;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+        input, select {
+            padding: 8px;
+            margin: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #26998d;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        button:hover {
+            background: #1d7a6e;
+        }
+        a {
+            text-decoration: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        .done-btn {
+            background: green;
+        }
+        .delete-btn {
+            background: red;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>My Schedule</h1>
+
+    <!-- Display Schedule -->
+    <table>
+        <thead>
+            <tr>
+                <th>Day</th>
+                <th>Time Slot</th>
+                <th>Events</th>
+                <th>Location</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for class in classes %}
+            <tr>
+                <td class="{% if class.is_done %}completed{% endif %}">{{ class.day }}</td>
+                <td class="{% if class.is_done %}completed{% endif %}">{{ class.time_slot }}</td>
+                <td class="{% if class.is_done %}completed{% endif %}">{{ class.subject }}</td>
+                <td class="{% if class.is_done %}completed{% endif %}">{{ class.location }}</td>
+                <td>
+                    {% if class.is_done %}
+                        <a href="{{ url_for('delete_class', class_id=class.id) }}" class="delete-btn">🗑 Delete</a>
+                    {% else %}
+                        <a href="{{ url_for('mark_done', class_id=class.id) }}" class="done-btn">✔ Mark Done</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Add New Class -->
+    <h2>Add Events</h2>
+    <form action="{{ url_for('add_class') }}" method="post">
+        <select name="day" required>
+            <option value="">Select Day</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+        </select>
+        <input type="text" name="time_slot" placeholder="Time Slot (e.g. 9:00 am)" required>
+        <input type="text" name="subject" placeholder="Events" required>
+        <input type="text" name="location" placeholder="Location" required>
+        <button type="submit">Add</button>
+    </form>
+
+</body>
+</html>
